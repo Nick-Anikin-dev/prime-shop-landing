@@ -43,9 +43,9 @@ export function Benefits() {
             <StaggerItem>
               <div className="stat-card">
                 <div className="val">
-                  <AnimatedCounter value={0} /> BYN
+                  <AnimatedCounter value={30} /> <span className="u">дней</span>
                 </div>
-                <div className="lbl">на старте — бесплатный тариф</div>
+                <div className="lbl">бесплатно на тарифе «Максимум»</div>
               </div>
             </StaggerItem>
             <StaggerItem>

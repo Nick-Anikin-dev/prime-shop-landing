@@ -79,7 +79,7 @@ export function Hero() {
             </motion.h1>
             <motion.p className="hero-sub" variants={item}>
               Онлайн-касса, товары, склад, аналитика и отчёты — в браузере, без
-              установки. Бесплатный старт, цены в BYN.
+              установки. 30 дней бесплатно, цены в BYN.
             </motion.p>
             <motion.div className="hero-actions" variants={item}>
               <Button href="#pricing" size="lg">
@@ -104,27 +104,27 @@ export function Hero() {
           >
             <ParallaxLayer className="shot main" sx={sx} sy={sy} depth={10}>
               <Image
-                src="/img/analytics.png"
+                src="/img/screens/analytics.webp"
                 alt="Аналитика магазина Prime Shop"
-                width={1439}
-                height={627}
+                width={1800}
+                height={974}
                 priority
               />
             </ParallaxLayer>
             <ParallaxLayer className="shot sec" sx={sx} sy={sy} depth={20}>
               <Image
-                src="/img/products.png"
+                src="/img/screens/products.webp"
                 alt="Учёт товаров Prime Shop"
-                width={1439}
-                height={627}
+                width={1800}
+                height={974}
               />
             </ParallaxLayer>
             <ParallaxLayer className="shot third" sx={sx} sy={sy} depth={28}>
               <Image
-                src="/img/money.png"
+                src="/img/screens/money.webp"
                 alt="Движение денег Prime Shop"
-                width={1439}
-                height={627}
+                width={1800}
+                height={974}
               />
             </ParallaxLayer>
 
@@ -136,7 +136,7 @@ export function Hero() {
                 <span className="t" style={{ display: "block" }}>
                   Выручка за месяц
                 </span>
-                <span className="v">128 400 ₽</span>
+                <span className="v">128 400 BYN</span>
               </span>
             </ParallaxLayer>
             <ParallaxLayer className="hero-chip c2" sx={sx} sy={sy} depth={26}>

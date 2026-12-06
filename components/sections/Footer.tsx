@@ -9,7 +9,7 @@ export function Footer() {
       <div className="wrap">
         <div className="footer-top">
           <div className="footer-brand">
-            <Link href="#top" aria-label="Prime Shop">
+            <Link href="/" aria-label="Prime Shop — на главную">
               <Logo onDark />
             </Link>
             <p>
@@ -34,7 +34,8 @@ export function Footer() {
             </ul>
           </div>
           <div className="footer-col">
-            <h5>Документы</h5>
+            <h5>Информация</h5>
+            <Link href="/blog">Блог</Link>
             <Link href="/privacy">Политика конфиденциальности</Link>
             <Link href="/offer">Публичная оферта</Link>
           </div>

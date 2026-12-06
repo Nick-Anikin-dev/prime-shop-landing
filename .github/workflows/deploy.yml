@@ -79,3 +79,5 @@ jobs:
               --update-order start-first \
               prime-shop_landing
             docker service ps prime-shop_landing --no-trunc | head -n 5
+            # Чистка старых образов (см. deploy/cleanup-images.sh в репо backend)
+            sh /opt/prime-shop/cleanup-images.sh || true

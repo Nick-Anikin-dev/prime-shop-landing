@@ -14,10 +14,14 @@ interface Slide {
 }
 
 const SLIDES: Slide[] = [
-  { src: "/img/money.png", title: "Движение денег", desc: "Полный контроль приходов и расходов в вашем магазине", alt: "Движение денег" },
-  { src: "/img/products.png", title: "Учёт товаров", desc: "Каталог, остатки, цены и артикулы в одной таблице", alt: "Учёт товаров" },
-  { src: "/img/reports.png", title: "Отчёты и аналитика", desc: "Продажи по товарам, категориям, периодам и сотрудникам", alt: "Отчёты" },
-  { src: "/img/clients.png", title: "Клиенты и контрагенты", desc: "База клиентов и поставщиков с историей и контактами", alt: "Клиенты" },
+  { src: "/img/screens/products.webp", title: "Учёт товаров", desc: "Каталог, цены по магазинам, остатки и артикулы в одной таблице", alt: "Список товаров" },
+  { src: "/img/screens/money.webp", title: "Движение денег", desc: "Полный контроль приходов и расходов в вашем магазине", alt: "Движение денег" },
+  { src: "/img/screens/report-products.webp", title: "Отчёты", desc: "Продажи по товарам, категориям, периодам и сотрудникам", alt: "Отчёт «Продажи по товарам»" },
+  { src: "/img/screens/shifts.webp", title: "Кассовые смены", desc: "Кто, когда и сколько продал за каждую смену", alt: "Кассовые смены" },
+  { src: "/img/screens/doc-purchase.webp", title: "Закупки", desc: "Приход товара от поставщика — остатки обновляются сразу", alt: "Документ «Закупка»" },
+  { src: "/img/screens/doc-inventory.webp", title: "Инвентаризация", desc: "Сверка фактических остатков с учётными", alt: "Документ «Инвентаризация»" },
+  { src: "/img/screens/employees.webp", title: "Сотрудники и роли", desc: "Права доступа для кассиров, кладовщиков и бухгалтера", alt: "Сотрудники" },
+  { src: "/img/screens/integrations.webp", title: "Интеграции", desc: "Отчёты в Telegram, выгрузка в 1С, перенос из CloudShop", alt: "Интеграции" },
 ];
 
 export function Screenshots() {

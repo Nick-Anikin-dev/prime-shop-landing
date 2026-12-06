@@ -14,10 +14,10 @@ export function Cta() {
             <span className="grid" aria-hidden />
             <span className="glow gg1" aria-hidden />
             <span className="glow gg2" aria-hidden />
-            <h2>Начните бесплатно уже сегодня</h2>
+            <h2>Начните уже сегодня</h2>
             <p>
-              Попробуйте все возможности системы без ограничений в течение 30
-              дней
+              30 дней тарифа «Максимум» бесплатно — со всеми возможностями,
+              включая 1С и Telegram mini app
             </p>
             <Button href={CRM_SIGN_UP} variant="light" size="lg">
               Попробовать бесплатно <ArrowRight />

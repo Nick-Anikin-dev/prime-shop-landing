@@ -10,9 +10,9 @@ interface Card {
 }
 
 const CARDS: Card[] = [
-  { src: "/img/receipt.png", title: "Шаблоны чеков", desc: "Настройте внешний вид чека под ваш бренд" },
-  { src: "/img/money.png", title: "Движение денег", desc: "Все приходы, расходы и переводы по счетам магазина" },
-  { src: "/img/cashboxes.png", title: "Управление кассами", desc: "Контролируйте все точки продаж и их баланс" },
+  { src: "/img/screens/receipts.webp", title: "Шаблоны чеков", desc: "Настройте внешний вид чека под ваш бренд" },
+  { src: "/img/screens/cashier.webp", title: "Интерфейс кассира", desc: "Поиск, весовой товар, скидки и продажа в пару касаний" },
+  { src: "/img/screens/accounts.webp", title: "Счета и кассы", desc: "Остатки на счетах и в кассах всех магазинов" },
 ];
 
 export function Showcase() {
@@ -31,7 +31,7 @@ export function Showcase() {
             <StaggerItem key={c.title} hover>
               <div className="sc-card">
                 <div className="sc-img">
-                  <Image src={c.src} alt={c.title} width={1439} height={627} />
+                  <Image src={c.src} alt={c.title} width={1800} height={974} />
                 </div>
                 <div className="sc-body">
                   <h3>{c.title}</h3>

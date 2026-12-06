@@ -9,11 +9,11 @@ import { Button } from "@/components/ui/Button";
 import { CRM_SIGN_IN, CRM_SIGN_UP } from "@/lib/paths";
 
 const LINKS = [
-  { href: "#features", label: "Возможности" },
-  { href: "#interface", label: "Интерфейс" },
-  { href: "#benefits", label: "Преимущества" },
-  { href: "#pricing", label: "Тарифы" },
-  { href: "#faq", label: "FAQ" },
+  { href: "/#features", label: "Возможности" },
+  { href: "/#interface", label: "Интерфейс" },
+  { href: "/#pricing", label: "Тарифы" },
+  { href: "/#faq", label: "FAQ" },
+  { href: "/blog", label: "Блог" },
 ];
 
 export function Navbar() {
@@ -43,7 +43,7 @@ export function Navbar() {
         transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
       >
         <div className="wrap">
-          <Link href="#top" aria-label="Prime Shop">
+          <Link href="/" aria-label="Prime Shop — на главную">
             <Logo />
           </Link>
           <nav className="nav-links">

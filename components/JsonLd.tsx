@@ -1,5 +1,6 @@
 import { LEGAL } from "@/lib/legal";
 import { FAQ_ITEMS } from "@/lib/faq";
+import { EXTRA_EMPLOYEE_PRICE, EXTRA_STORE_PRICE, PLAN_PRICING } from "@/lib/pricing";
 
 type JsonLdProps = {
   data: Record<string, unknown> | Record<string, unknown>[];
@@ -45,13 +46,29 @@ export function softwareApplicationJsonLd() {
     operatingSystem: "Web",
     url: LEGAL.site,
     description:
-      "Программа учёта для розничного магазина: онлайн-касса, склад, товары, аналитика и отчёты в браузере. Цены в BYN, бесплатный тариф.",
-    offers: {
-      "@type": "Offer",
-      price: "0",
-      priceCurrency: "BYN",
-      description: "Бесплатный тариф и платные планы от 89 BYN/мес",
-    },
+      "Программа учёта для розничного магазина: онлайн-касса, склад, товары, аналитика и отчёты в браузере. Цены в BYN, 30 дней бесплатно.",
+    offers: (["basic", "maximum"] as const).map((code) => {
+      const plan = PLAN_PRICING[code];
+
+      return {
+        "@type": "Offer",
+        name: `Тариф «${plan.name}»`,
+        price: String(plan.basePrice),
+        priceCurrency: "BYN",
+        description: `Включено ${plan.includedLabel}; доп. магазин +${EXTRA_STORE_PRICE} BYN/мес и +1 сотрудник бесплатно, доп. сотрудник +${EXTRA_EMPLOYEE_PRICE} BYN/мес`,
+        priceSpecification: {
+          "@type": "UnitPriceSpecification",
+          price: String(plan.basePrice),
+          priceCurrency: "BYN",
+          unitCode: "MON",
+          referenceQuantity: {
+            "@type": "QuantitativeValue",
+            value: 1,
+            unitCode: "MON",
+          },
+        },
+      };
+    }),
     inLanguage: "ru",
     provider: {
       "@type": "Organization",
