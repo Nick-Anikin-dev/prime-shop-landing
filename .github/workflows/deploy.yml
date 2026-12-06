@@ -89,13 +89,18 @@ jobs:
             # (failure_action: rollback) `docker service update` выходит с кодом 0,
             # и workflow был зелёным, хотя на проде оставалась старая версия.
             SVC=prime-shop_landing
-            STATE=$(docker service inspect "$SVC" --format '{{if .UpdateStatus}}{{.UpdateStatus.State}}{{end}}')
+            # Команда возвращается, как только задачи запустились, а Swarm ещё
+            # наблюдает за ними (monitor) и может откатить позже — ждём итога.
+            for _ in $(seq 1 60); do
+              STATE=$(docker service inspect "$SVC" --format '{{if .UpdateStatus}}{{.UpdateStatus.State}}{{end}}')
+              case "$STATE" in updating|rollback_started) sleep 5 ;; *) break ;; esac
+            done
             SPEC_IMAGE=$(docker service inspect "$SVC" --format '{{.Spec.TaskTemplate.ContainerSpec.Image}}')
             WANT=$(docker service inspect "$SVC" --format '{{.Spec.Mode.Replicated.Replicas}}')
             RUNNING=$(docker service ps "$SVC" --filter desired-state=running \
               --format '{{.Image}} {{.CurrentState}}' | grep -F "$IMAGE" | grep -c ' Running' || true)
             echo "update state: ${STATE:-none}, running with new image: $RUNNING/$WANT"
-            case "$STATE" in rollback_*|paused) FAILED=1 ;; *) FAILED=0 ;; esac
+            case "$STATE" in rollback_*|paused|updating) FAILED=1 ;; *) FAILED=0 ;; esac
             case "$SPEC_IMAGE" in "$IMAGE"|"$IMAGE"@*) ;; *) FAILED=1 ;; esac
             [ "$RUNNING" -ge "$WANT" ] || FAILED=1
             if [ "$FAILED" = 1 ]; then
