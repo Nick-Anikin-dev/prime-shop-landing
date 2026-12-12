@@ -24,7 +24,7 @@ RUN npm run build
 ############################
 # Stage 2 — runtime (nginx)
 ############################
-FROM nginx:alpine AS runtime
+FROM nginx:1.31.11-alpine AS runtime
 
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/out /usr/share/nginx/html
