@@ -17,7 +17,7 @@ export function Cta() {
             <h2>Начните уже сегодня</h2>
             <p>
               30 дней тарифа «Максимум» бесплатно — со всеми возможностями,
-              включая 1С и Telegram mini app
+              включая 1С
             </p>
             <Button href={CRM_SIGN_UP} variant="light" size="lg">
               Попробовать бесплатно <ArrowRight />

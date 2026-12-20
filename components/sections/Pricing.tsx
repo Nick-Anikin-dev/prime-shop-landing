@@ -52,6 +52,7 @@ const COMMON_FEATS = [
   "Роли и приглашения сотрудников",
   "Интеграция с CloudShop",
   "Telegram-бот с отчётами о продажах",
+  "Telegram mini app — мини-версия магазина в Telegram: отчёты, аналитика, остатки, смены",
 ];
 
 const PLAN_CARDS: Record<
@@ -64,7 +65,6 @@ const PLAN_CARDS: Record<
     feats: [
       ...COMMON_FEATS.map((text) => ({ text })),
       { text: "Интеграция с 1С", off: true },
-      { text: "Telegram mini app", off: true },
     ],
   },
   maximum: {
@@ -73,9 +73,6 @@ const PLAN_CARDS: Record<
     feats: [
       { text: "10 магазинов и 30 сотрудников уже в цене" },
       { text: "Интеграция с 1С:Бухгалтерия" },
-      {
-        text: "Telegram mini app — мини-версия магазина в Telegram: отчёты, аналитика, остатки, смены",
-      },
     ],
   },
 };
@@ -416,7 +413,7 @@ export function Pricing() {
                     {quotes.maximum.total === quotes.basic.total
                       ? "по той же цене"
                       : `дешевле на ${money(Math.round((quotes.basic.total - quotes.maximum.total) * 100) / 100)} BYN`}{" "}
-                    — и в нём есть 1С и Telegram mini app.{" "}
+                    — и в нём есть 1С.{" "}
                     <button type="button" onClick={() => update({ plan: "maximum" })}>
                       Выбрать «Максимум»
                     </button>

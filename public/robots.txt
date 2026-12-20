@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /s/studio
+Disallow: /s/api/
 
 Sitemap: https://prime-shop.by/sitemap.xml
+Sitemap: https://prime-shop.by/s/sitemap.xml
