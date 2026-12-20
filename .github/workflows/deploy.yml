@@ -9,7 +9,11 @@ on:
 
 jobs:
   build-deploy:
-    runs-on: ubuntu-latest
+    # Где идёт сборка. Обычно — раннер GitHub. Переменная репозитория
+    # DEPLOY_RUNNER (JSON-список меток, например ["self-hosted"]) уводит деплой
+    # на свой раннер — когда минуты GitHub кончились или раннеры недоступны.
+    # Удалить переменную — и всё снова на GitHub.
+    runs-on: ${{ vars.DEPLOY_RUNNER && fromJSON(vars.DEPLOY_RUNNER) || 'ubuntu-latest' }}
     permissions:
       contents: read
       packages: write
@@ -18,7 +22,8 @@ jobs:
 
       - name: Compute lowercase owner
         id: vars
-        run: echo "owner_lc=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
+        # tr, а не ${VAR,,}: на macOS-раннере bash 3.2.
+        run: echo "owner_lc=$(printf '%s' "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_OUTPUT"
 
       - uses: docker/setup-buildx-action@v3
 
@@ -39,7 +44,7 @@ jobs:
             ghcr.io/${{ steps.vars.outputs.owner_lc }}/prime-shop-landing:latest
             ghcr.io/${{ steps.vars.outputs.owner_lc }}/prime-shop-landing:${{ github.sha }}
           cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-to: type=gha,mode=max,ignore-error=true
 
       - name: Validate deploy secrets
         run: |
@@ -61,52 +66,70 @@ jobs:
           GHCR_USER: ${{ secrets.GHCR_USER }}
           GHCR_PAT: ${{ secrets.GHCR_PAT }}
 
+      # Обычный ssh, а не appleboy/ssh-action: тот — Docker-экшен и работает
+      # только на Linux-раннерах, а свой раннер (DEPLOY_RUNNER) — macOS.
+      # Переменные и секреты уходят на сервер через stdin, а не в аргументах
+      # команды, которые видны в ps.
       - name: Rolling update on VPS
-        uses: appleboy/ssh-action@v1.2.0
         env:
           IMAGE: ghcr.io/${{ steps.vars.outputs.owner_lc }}/prime-shop-landing:${{ github.sha }}
-        with:
-          host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USER }}
-          key: ${{ secrets.PRIME_SHOP_SSH_KEY }}
-          envs: IMAGE
-          script: |
-            set -e
-            # Свой конфиг docker на каждый запуск: деплои backend, frontend и landing
-            # идут параллельно, и общий ~/.docker/config.json с одновременными
-            # `docker login` мог оставить узел без доступа к GHCR («No such image»).
-            export DOCKER_CONFIG="$(mktemp -d)"
-            trap 'rm -rf "$DOCKER_CONFIG"' EXIT
-            echo "${{ secrets.GHCR_PAT }}" | docker login ghcr.io -u "${{ secrets.GHCR_USER }}" --password-stdin
-            docker service update \
-              --image "$IMAGE" \
-              --with-registry-auth \
-              --update-order start-first \
-              prime-shop_landing
-            docker service ps prime-shop_landing --no-trunc | head -n 5
-
-            # Проверка, что новый образ действительно запущен. При откате Swarm
-            # (failure_action: rollback) `docker service update` выходит с кодом 0,
-            # и workflow был зелёным, хотя на проде оставалась старая версия.
-            SVC=prime-shop_landing
-            # Команда возвращается, как только задачи запустились, а Swarm ещё
-            # наблюдает за ними (monitor) и может откатить позже — ждём итога.
-            for _ in $(seq 1 60); do
-              STATE=$(docker service inspect "$SVC" --format '{{if .UpdateStatus}}{{.UpdateStatus.State}}{{end}}')
-              case "$STATE" in updating|rollback_started) sleep 5 ;; *) break ;; esac
+          GHCR_USER: ${{ secrets.GHCR_USER }}
+          GHCR_PAT: ${{ secrets.GHCR_PAT }}
+          SSH_HOST: ${{ secrets.VPS_HOST }}
+          SSH_USER: ${{ secrets.VPS_USER }}
+          SSH_KEY: ${{ secrets.PRIME_SHOP_SSH_KEY }}
+        shell: bash
+        run: |
+          set -eu
+          key=$(mktemp)
+          trap 'rm -f "$key"' EXIT
+          printf '%s\n' "$SSH_KEY" > "$key"
+          chmod 600 "$key"
+          {
+            for name in IMAGE GHCR_USER GHCR_PAT; do
+              printf 'export %s=%q\n' "$name" "${!name}"
             done
-            SPEC_IMAGE=$(docker service inspect "$SVC" --format '{{.Spec.TaskTemplate.ContainerSpec.Image}}')
-            WANT=$(docker service inspect "$SVC" --format '{{.Spec.Mode.Replicated.Replicas}}')
-            RUNNING=$(docker service ps "$SVC" --filter desired-state=running \
-              --format '{{.Image}} {{.CurrentState}}' | grep -F "$IMAGE" | grep -c ' Running' || true)
-            echo "update state: ${STATE:-none}, running with new image: $RUNNING/$WANT"
-            case "$STATE" in rollback_*|paused|updating) FAILED=1 ;; *) FAILED=0 ;; esac
-            case "$SPEC_IMAGE" in "$IMAGE"|"$IMAGE"@*) ;; *) FAILED=1 ;; esac
-            [ "$RUNNING" -ge "$WANT" ] || FAILED=1
-            if [ "$FAILED" = 1 ]; then
-              echo "::error::$SVC не обновился до $IMAGE (state=${STATE:-none}, в спеке ${SPEC_IMAGE%%@*})"
-              docker service ps "$SVC" --no-trunc --format '{{.Name}} {{.Image}} {{.CurrentState}} {{.Error}}' | head -n 8
-              exit 1
-            fi
-            # Чистка старых образов (см. deploy/cleanup-images.sh в репо backend)
-            sh /opt/prime-shop/cleanup-images.sh || true
+            cat <<'REMOTE'
+          set -e
+          # Свой конфиг docker на каждый запуск: деплои backend, frontend и landing
+          # идут параллельно, и общий ~/.docker/config.json с одновременными
+          # `docker login` мог оставить узел без доступа к GHCR («No such image»).
+          export DOCKER_CONFIG="$(mktemp -d)"
+          trap 'rm -rf "$DOCKER_CONFIG"' EXIT
+          echo "$GHCR_PAT" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
+          docker service update \
+            --image "$IMAGE" \
+            --with-registry-auth \
+            --update-order start-first \
+            prime-shop_landing
+          docker service ps prime-shop_landing --no-trunc | head -n 5
+
+          # Проверка, что новый образ действительно запущен. При откате Swarm
+          # (failure_action: rollback) `docker service update` выходит с кодом 0,
+          # и workflow был зелёным, хотя на проде оставалась старая версия.
+          SVC=prime-shop_landing
+          # Команда возвращается, как только задачи запустились, а Swarm ещё
+          # наблюдает за ними (monitor) и может откатить позже — ждём итога.
+          for _ in $(seq 1 60); do
+            STATE=$(docker service inspect "$SVC" --format '{{if .UpdateStatus}}{{.UpdateStatus.State}}{{end}}')
+            case "$STATE" in updating|rollback_started) sleep 5 ;; *) break ;; esac
+          done
+          SPEC_IMAGE=$(docker service inspect "$SVC" --format '{{.Spec.TaskTemplate.ContainerSpec.Image}}')
+          WANT=$(docker service inspect "$SVC" --format '{{.Spec.Mode.Replicated.Replicas}}')
+          RUNNING=$(docker service ps "$SVC" --filter desired-state=running \
+            --format '{{.Image}} {{.CurrentState}}' | grep -F "$IMAGE" | grep -c ' Running' || true)
+          echo "update state: ${STATE:-none}, running with new image: $RUNNING/$WANT"
+          case "$STATE" in rollback_*|paused|updating) FAILED=1 ;; *) FAILED=0 ;; esac
+          case "$SPEC_IMAGE" in "$IMAGE"|"$IMAGE"@*) ;; *) FAILED=1 ;; esac
+          [ "$RUNNING" -ge "$WANT" ] || FAILED=1
+          if [ "$FAILED" = 1 ]; then
+            echo "::error::$SVC не обновился до $IMAGE (state=${STATE:-none}, в спеке ${SPEC_IMAGE%%@*})"
+            docker service ps "$SVC" --no-trunc --format '{{.Name}} {{.Image}} {{.CurrentState}} {{.Error}}' | head -n 8
+            exit 1
+          fi
+          # Чистка старых образов (см. deploy/cleanup-images.sh в репо backend)
+          sh /opt/prime-shop/cleanup-images.sh || true
+          REMOTE
+          } | ssh -i "$key" -o BatchMode=yes -o StrictHostKeyChecking=accept-new \
+            -o UserKnownHostsFile=/dev/null -o ServerAliveInterval=30 \
+            "$SSH_USER@$SSH_HOST" 'bash -s'
